@@ -1,6 +1,6 @@
 # Chef's Scribe - AI Recipe Digitizer
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bilbywilby/chef-s-scribe-ai-recipe-digitizer)
 
 Chef's Scribe is a visually immersive web application that bridges the gap between culinary heritage and the digital age. It serves as a modern digital archivist for home cooks and chefs, allowing them to upload photos of handwritten or printed recipe cards and instantly convert them into beautifully structured, scalable digital formats.
 
@@ -93,7 +93,7 @@ This builds the app and deploys via Wrangler. Your app will be live at `https://
 
 For custom domains or advanced config, edit `wrangler.jsonc`.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bilbywilby/chef-s-scribe-ai-recipe-digitizer)
 
 ## 🤝 Contributing
 
