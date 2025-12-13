@@ -7,8 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { Skeleton } from '../ui/skeleton';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getCommonUnits, normalizeUnit } from '@/lib/units';
 export function RecipeEditor() {
   const recipe = useRecipeStore((s) => s.recipe);
   const isLoading = useRecipeStore((s) => s.isLoading);
@@ -22,8 +20,7 @@ export function RecipeEditor() {
     addInstruction,
     removeInstruction,
     updateMeta,
-  } = useRecipeStore.getState();
-  const commonUnits = getCommonUnits();
+  } = useRecipeStore((s) => s);
   if (isLoading) {
     return (
       <ScrollArea className="h-full">
@@ -39,7 +36,7 @@ export function RecipeEditor() {
   if (!recipe) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p className="text-muted-foreground">No recipe loaded. Start by uploading an image.</p>
+        <p className="text-muted-foreground">No recipe loaded.</p>
       </div>
     );
   }
@@ -77,19 +74,12 @@ export function RecipeEditor() {
                   placeholder="1"
                   className="w-20"
                 />
-                <Select
+                <Input
                   value={ing.unit}
-                  onValueChange={(value) => updateIngredient(index, { unit: normalizeUnit(value) })}
-                >
-                  <SelectTrigger className="w-32">
-                    <SelectValue placeholder="Unit" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {commonUnits.map(unit => (
-                      <SelectItem key={unit} value={unit}>{unit}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(e) => updateIngredient(index, { unit: e.target.value })}
+                  placeholder="cup"
+                  className="w-24"
+                />
                 <Input
                   value={ing.name}
                   onChange={(e) => updateIngredient(index, { name: e.target.value })}
