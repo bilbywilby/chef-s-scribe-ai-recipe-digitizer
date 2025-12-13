@@ -79,7 +79,8 @@ function updateWranglerJsonc() {
 function runSetupCommands() {
     const commands = [
     "bun add tesseract.js@^5.1.0",
-    "bun add react-dropzone@^14.2.3"
+    "bun add react-dropzone@^14.2.3",
+    "bun add react-zoom-pan-pinch"
 ];
     
     if (commands.length === 0) {
