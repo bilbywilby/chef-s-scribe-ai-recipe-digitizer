@@ -7,7 +7,7 @@ import { DashboardRecipeCard } from '@/components/recipe/DashboardRecipeCard';
 import { Input } from '@/components/ui/input';
 import { Search, PlusCircle } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 import {
@@ -22,6 +22,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
+import { RecipeCard as RecipeCardType } from '@/types/recipe';
 export function DashboardPage() {
   const recipes = useSavedRecipesStore((s) => s.recipes);
   const deleteRecipeAction = useSavedRecipesStore((s) => s.deleteRecipe);
@@ -35,11 +36,11 @@ export function DashboardPage() {
       recipe.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [recipes, searchTerm]);
-  const handleLoadRecipe = (recipe) => {
+  const handleLoadRecipe = (recipe: RecipeCardType) => {
     loadRecipeToStudio(recipe);
     navigate('/studio');
   };
-  const handleDeleteRecipe = (recipeId) => {
+  const handleDeleteRecipe = (recipeId: string) => {
     const recipeToDelete = recipes.find(r => r.id === recipeId);
     deleteRecipeAction(recipeId);
     toast.success(`"${recipeToDelete?.title}" has been deleted.`);
@@ -52,8 +53,8 @@ export function DashboardPage() {
             <h1 className="text-4xl font-serif font-bold">My Recipe Dashboard</h1>
             <div className="relative w-full md:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                    placeholder="Search recipes..." 
+                <Input
+                    placeholder="Search recipes..."
                     className="pl-10"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -64,10 +65,10 @@ export function DashboardPage() {
           {filteredRecipes.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredRecipes.map(recipe => (
-                <DashboardRecipeCard 
-                  key={recipe.id} 
-                  recipe={recipe} 
-                  onLoad={handleLoadRecipe} 
+                <DashboardRecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  onLoad={handleLoadRecipe}
                   onDelete={(recipeId) => {
                     // This is a pattern to use AlertDialog with a dynamic trigger
                     // We find the button and click it programmatically.

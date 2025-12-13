@@ -1,19 +1,10 @@
 import { createWorker } from 'tesseract.js';
 import { v4 as uuidv4 } from 'uuid';
 import { RecipeCard, Ingredient, Instruction } from '@/types/recipe';
-// Simple regex patterns for parsing
-// This is a basic implementation and can be significantly improved.
-const ingredientPattern = /([\d\s./½⅓⅔¼¾⅕��⅗⅘⅙⅚⅛⅜⅝⅞]+)\s*([a-zA-Z\s.]*)\s+(.+)/;
+import { normalizeUnit, parseQuantity } from '@/lib/units';
+// This regex is a simplified approach. It tries to capture quantities, units, and the ingredient name.
+const ingredientPattern = /([\d\s./½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞-]+)\s*([a-zA-Z\s.()]*?)\s+(.+)/;
 const instructionPattern = /^\s*(\d+)\.\s*(.*)/;
-const fractionMap: { [key: string]: number } = {
-  '��': 0.5, '⅓': 0.333, '⅔': 0.667, '¼': 0.25, '¾': 0.75,
-  '⅕': 0.2, '⅖': 0.4, '⅗': 0.6, '⅘': 0.8, '⅙': 0.167,
-  '⅚': 0.833, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875,
-};
-function parseQuantity(qty: string): string {
-  // This is a simplified normalization. A real implementation would be more robust.
-  return qty.trim().replace(/[\u00BC-\u00BE\u2150-\u215E]/g, char => String(fractionMap[char] || char));
-}
 function parseText(text: string): Partial<RecipeCard> {
   const lines = text.split('\n').filter(line => line.trim() !== '');
   const ingredients: Ingredient[] = [];
@@ -39,7 +30,7 @@ function parseText(text: string): Partial<RecipeCard> {
         ingredients.push({
           id: uuidv4(),
           quantity: parseQuantity(match[1]),
-          unit: match[2].trim(),
+          unit: normalizeUnit(match[2].trim()),
           name: match[3].trim(),
         });
       }
@@ -52,22 +43,20 @@ function parseText(text: string): Partial<RecipeCard> {
           text: match[2].trim(),
         });
       } else if (instructions.length > 0) {
-        // Append to previous instruction if it's a continuation
         instructions[instructions.length - 1].text += ` ${trimmedLine}`;
       }
     }
   });
-  // Fallback if sections weren't detected
+  // Fallback if sections weren't explicitly detected
   if (ingredients.length === 0 && instructions.length === 0) {
      lines.slice(1).forEach(line => {
-        const match = line.trim().match(instructionPattern);
-        if(match) {
-            instructions.push({ id: uuidv4(), step: parseInt(match[1], 10), text: match[2].trim() });
-        } else if (line.trim().match(ingredientPattern)) {
-            const ingMatch = line.trim().match(ingredientPattern);
-            if(ingMatch) {
-                ingredients.push({ id: uuidv4(), quantity: parseQuantity(ingMatch[1]), unit: ingMatch[2].trim(), name: ingMatch[3].trim() });
-            }
+        const trimmedLine = line.trim();
+        const instMatch = trimmedLine.match(instructionPattern);
+        const ingMatch = trimmedLine.match(ingredientPattern);
+        if(instMatch) {
+            instructions.push({ id: uuidv4(), step: parseInt(instMatch[1], 10), text: instMatch[2].trim() });
+        } else if (ingMatch) {
+            ingredients.push({ id: uuidv4(), quantity: parseQuantity(ingMatch[1]), unit: normalizeUnit(ingMatch[2].trim()), name: ingMatch[3].trim() });
         }
      });
   }
