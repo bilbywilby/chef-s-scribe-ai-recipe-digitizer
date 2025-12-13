@@ -14,6 +14,7 @@ import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
 import { StudioPage } from '@/pages/StudioPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { Toaster } from '@/components/ui/sonner';
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary>
         <RouterProvider router={router} />
+        <Toaster richColors />
       </ErrorBoundary>
     </QueryClientProvider>
   </StrictMode>,
